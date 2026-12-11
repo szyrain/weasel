@@ -38,6 +38,7 @@
 #define IDS_STR_DICT_SNAPSHOT           156
 #define IDS_STR_KCSS_DICT_SNAPSHOT      157
 #define IDS_STR_HELP                    158
+#define IDS_STR_SHIFT_SETTINGS_ERROR    159
 #define IDC_SCHEMA_LIST                 1000
 #define IDC_SCHEMA_DESCRIPTION          1001
 #define IDC_GET_SCHEMATA                1002
@@ -57,6 +58,7 @@
 #define IDC_STYLE_VALUE_COMBO           1016
 #define IDC_STYLE_VALUE_EDIT            1017
 #define IDC_SET_STYLE                   1018
+#define IDC_SHIFT_SWITCH                1019
 
 #define IDD_DIALOG_FONT          1999
 #define IDC_CBB_FONTPICKER       2000
@@ -80,7 +82,7 @@
 #define _APS_NO_MFC                     1
 #define _APS_NEXT_RESOURCE_VALUE        135
 #define _APS_NEXT_COMMAND_VALUE         32771
-#define _APS_NEXT_CONTROL_VALUE         1019
+#define _APS_NEXT_CONTROL_VALUE         1020
 #define _APS_NEXT_SYMED_VALUE           110
 #endif
 #endif

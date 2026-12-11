@@ -29,11 +29,13 @@ class SwitcherSettingsDialog : public CDialogDpiAware<SwitcherSettingsDialog> {
 
   void Populate();
   void ShowDetails(RimeSchemaInfo* info);
+  void LoadShiftSwitch();
 
   RimeLeversApi* api_;
   RimeSwitcherSettings* settings_;
   bool loaded_;
   bool modified_;
+  bool shift_switch_enabled_ = false;
 
   CCheckListViewCtrl schema_list_;
   CStatic description_;

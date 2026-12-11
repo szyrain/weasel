@@ -1,4 +1,4 @@
-﻿#include "stdafx.h"
+#include "stdafx.h"
 #include "SwitcherSettingsDialog.h"
 #include "Configurator.h"
 #include <algorithm>
@@ -59,6 +59,31 @@ void SwitcherSettingsDialog::Populate() {
   }
   loaded_ = true;
   modified_ = false;
+  LoadShiftSwitch();
+}
+
+void SwitcherSettingsDialog::LoadShiftSwitch() {
+  RimeConfig config = {0};
+  auto* settings = reinterpret_cast<RimeCustomSettings*>(settings_);
+  if (!api_->settings_get_config(settings, &config)) {
+    MSG_BY_IDS(IDS_STR_SHIFT_SETTINGS_ERROR, IDS_STR_WEASEL, MB_OK | MB_ICONERROR);
+    EndDialog(IDCANCEL);
+    return;
+  }
+  auto* rime = rime_get_api();
+  char left[64] = {0};
+  char right[64] = {0};
+  bool left_enabled =
+      rime->config_get_string(&config, "ascii_composer/switch_key/Shift_L",
+                              left, sizeof(left)) &&
+      strcmp(left, "noop") != 0;
+  bool right_enabled =
+      rime->config_get_string(&config, "ascii_composer/switch_key/Shift_R",
+                              right, sizeof(right)) &&
+      strcmp(right, "noop") != 0;
+  shift_switch_enabled_ = left_enabled || right_enabled;
+  CheckDlgButton(IDC_SHIFT_SWITCH,
+                 shift_switch_enabled_ ? BST_CHECKED : BST_UNCHECKED);
 }
 
 void SwitcherSettingsDialog::ShowDetails(RimeSchemaInfo* info) {
@@ -179,6 +204,19 @@ LRESULT SwitcherSettingsDialog::OnOK(WORD, WORD code, HWND, BOOL&) {
     }
     api_->select_schemas(settings_, selection, count);
     delete selection;
+  }
+  bool shift_enabled = IsDlgButtonChecked(IDC_SHIFT_SWITCH) == BST_CHECKED;
+  if (shift_enabled != shift_switch_enabled_) {
+    auto* settings = reinterpret_cast<RimeCustomSettings*>(settings_);
+    const char* action = shift_enabled ? "commit_code" : "noop";
+    if (!api_->customize_string(settings, "ascii_composer/switch_key/Shift_L",
+                                action) ||
+        !api_->customize_string(settings, "ascii_composer/switch_key/Shift_R",
+                                action)) {
+      MSG_BY_IDS(IDS_STR_SHIFT_SETTINGS_ERROR, IDS_STR_WEASEL,
+                 MB_OK | MB_ICONERROR);
+      return 0;
+    }
   }
   EndDialog(code);
   return 0;
